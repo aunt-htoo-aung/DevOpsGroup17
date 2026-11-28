@@ -45,8 +45,15 @@ jobs:
           java-version: '25'
           cache: maven
 
+      - name: Start MySQL database
+        run: docker compose up -d db
+
       - name: Run integration tests
-        run: mvn test-compile failsafe:integration-test failsafe:verify
+        run: mvn test-compile failsafe:integration-test failsafe:verify -Ddb.location=localhost:33060
+
+      - name: Stop MySQL database
+        if: always()
+        run: docker compose down
 
   build:
     name: Build and Run Docker Compose
