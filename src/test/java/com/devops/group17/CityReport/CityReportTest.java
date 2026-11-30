@@ -33,4 +33,5 @@ class CityReportTest {
         assertEquals("Bangkok", report.getDistrict());
         assertEquals(6320174L, report.getPopulation());
     }
+
 }

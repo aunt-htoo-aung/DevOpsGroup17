@@ -12,6 +12,10 @@ public class CityReportService {
         this.cityReportDAO = new CityReportDAO(con);
     }
 
+    public CityReportService(CityReportDAO cityReportDAO) {
+        this.cityReportDAO = cityReportDAO;
+    }
+
     private void printReport(Optional<List<CityReport>> reports, String reportTitle) {
         System.out.println("--- " + reportTitle + " ---");
 
