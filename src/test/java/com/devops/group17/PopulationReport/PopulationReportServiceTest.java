@@ -87,8 +87,13 @@ class PopulationReportServiceTest {
      */
     @Test
     void displayCountryPopulationReport_HappyPath() {
-        List<PopulationReport> sample = sampleReports();
-        when(mockDao.getCountryPopulationReport()).thenReturn(Optional.of(sample));
+        PopulationReport japan = new PopulationReport();
+        japan.setName("Japan");
+        japan.setTotalPopulation(126000000L);
+        japan.setCityPopulation(80000000L);
+        japan.setNonCityPopulation(46000000L);
+
+        when(mockDao.getCountryPopulationReport()).thenReturn(Optional.of(List.of(japan)));
         service.displayCountryPopulationReport();
         String output = outContent.toString();
         assertTrue(output.contains("Display Country Population report"));

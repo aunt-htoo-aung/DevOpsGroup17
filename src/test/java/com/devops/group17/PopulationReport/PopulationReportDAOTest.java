@@ -31,20 +31,14 @@ class PopulationReportDAOTest {
     private void stubResultSetForRows(Object[][] rows) throws Exception {
         // Configure ResultSet to iterate over provided rows
         // rows is array of {Name, TotalPopulation, CityPopulation}
-        when(mockResultSet.next()).thenAnswer(new org.mockito.stubbing.Answer<Boolean>() {
-            private int index = -1;
-            @Override
-            public Boolean answer(org.mockito.invocation.InvocationOnMock invocation) {
-                index++;
-                return index < rows.length;
-            }
+        int[] index = {-1};
+        when(mockResultSet.next()).thenAnswer(invocation -> {
+            index[0]++;
+            return index[0] < rows.length;
         });
-        for (int i = 0; i < rows.length; i++) {
-            final int rowIdx = i;
-            when(mockResultSet.getString("Name")).thenReturn((String) rows[rowIdx][0]);
-            when(mockResultSet.getLong("TotalPopulation")).thenReturn((Long) rows[rowIdx][1]);
-            when(mockResultSet.getLong("CityPopulation")).thenReturn((Long) rows[rowIdx][2]);
-        }
+        when(mockResultSet.getString("Name")).thenAnswer(invocation -> (String) rows[index[0]][0]);
+        when(mockResultSet.getLong("TotalPopulation")).thenAnswer(invocation -> (Long) rows[index[0]][1]);
+        when(mockResultSet.getLong("CityPopulation")).thenAnswer(invocation -> (Long) rows[index[0]][2]);
     }
 
     /**

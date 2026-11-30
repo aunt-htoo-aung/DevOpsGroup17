@@ -19,27 +19,27 @@ public class PopulationLookupReport {
 
     public String getContinent(){return continent;}
 
-    public void setContinent(String name){this.continent = continent;}
+    public void setContinent(String continent){this.continent = continent;}
 
     public String getRegion(){return region;}
 
-    public void setRegion(String name){this.region = region;}
+    public void setRegion(String region){this.region = region;}
 
     public String getCountry(){return country;}
 
-    public void setCountry(String name){this.country = country;}
+    public void setCountry(String country){this.country = country;}
 
     public String getDistrict(){return district;}
 
-    public void setDistrict(String name){this.district = district;}
+    public void setDistrict(String district){this.district = district;}
 
     public String getCity(){return city;}
 
-    public void setCity(String name){this.city = city;}
+    public void setCity(String city){this.city = city;}
 
     public String getCountryCode(){return countryCode;}
 
-    public void setCountryCode(String name){this.countryCode = countryCode;}
+    public void setCountryCode(String countryCode){this.countryCode = countryCode;}
 
     public long getPopulation(){return population;}
 
