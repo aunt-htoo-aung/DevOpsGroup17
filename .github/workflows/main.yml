@@ -49,11 +49,21 @@ jobs:
         run: docker compose up -d db
 
       - name: Run integration tests
-        run: mvn test-compile failsafe:integration-test failsafe:verify -Ddb.location=localhost:33060
+        env:
+          DB_LOCATION: localhost:33060
+        run: mvn test-compile jacoco:prepare-agent failsafe:integration-test failsafe:verify jacoco:report
 
       - name: Stop MySQL database
         if: always()
         run: docker compose down
+
+      - name: CodeCov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          directory: ./target/site/jacoco
+          flags: Integration Tests
+          verbose: true
 
   build:
     name: Build and Run Docker Compose

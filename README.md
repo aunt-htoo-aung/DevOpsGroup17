@@ -2,6 +2,8 @@
 
 [![CI Build](https://github.com/aunt-htoo-aung/DevOpsGroup17/actions/workflows/main.yml/badge.svg)](https://github.com/aunt-htoo-aung/DevOpsGroup17/actions/workflows/main.yml)
 
+[![codecov](https://codecov.io/gh/aunt-htoo-aung/DevOpsGroup17/graph/badge.svg)](https://codecov.io/gh/aunt-htoo-aung/DevOpsGroup17)
+
 [![GitHub Release](https://img.shields.io/github/v/release/aunt-htoo-aung/DevOpsGroup17?include_prereleases&label=Release&logo=github&color=blue)](https://github.com/aunt-htoo-aung/DevOpsGroup17/releases)
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)

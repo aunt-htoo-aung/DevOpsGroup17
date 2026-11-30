@@ -24,7 +24,7 @@ class PopulationReportIntegrationTest {
 
     @BeforeAll
     static void connect() {
-        con = com.devops.group17.Connection.getConnection();
+        con = com.devops.group17.Connection.getConnection("localhost:33060", 10000);
         assertNotNull(con, "Database connection must be established");
     }
 
