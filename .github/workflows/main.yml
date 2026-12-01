@@ -98,11 +98,37 @@ jobs:
       - name: Run docker compose
         run: docker compose up --abort-on-container-exit
 
+      - name: Determine release version
+        id: version
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/release')
+        run: |
+          git fetch --tags --force
+          LATEST_TAG=$(git tag --list 'v*.*.*' --sort=-v:refname | head -n 1)
+          if [ -z "$LATEST_TAG" ]; then
+            if [ "${{ github.ref }}" == "refs/heads/master" ]; then
+              NEXT_VERSION="v1.0.0"
+            else
+              NEXT_VERSION="v0.1.0"
+            fi
+          else
+            VERSION=${LATEST_TAG#v}
+            MAJOR=$(echo "$VERSION" | cut -d. -f1)
+            MINOR=$(echo "$VERSION" | cut -d. -f2)
+            PATCH=$(echo "$VERSION" | cut -d. -f3)
+            if [ "${{ github.ref }}" == "refs/heads/master" ]; then
+              NEXT_VERSION="v$((MAJOR + 1)).0.0"
+            else
+              NEXT_VERSION="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+            fi
+          fi
+          echo "tag=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Deploy GitHub Release
         if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/release')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Release v1.0.${{ github.run_number }}
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Release ${{ steps.version.outputs.tag }}
           files: ./target/app.jar
+          prerelease: ${{ github.ref == 'refs/heads/release' }}
           generate_release_notes: true
