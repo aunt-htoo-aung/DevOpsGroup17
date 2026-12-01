@@ -312,4 +312,40 @@ class CityReportServiceTest {
         verify(mockCityReportDAO, times(1)).getTopNDistrictCities("Bangkok", 1);
     }
 
+    @Test
+    @DisplayName("displayAll prints titles for all City Reports (Req 7 - 16)")
+    void testDisplayAll() {
+        CityReport r1 = new CityReport();
+        r1.setName("Tokyo");
+        r1.setCountry("Japan");
+        r1.setDistrict("Tokyo-to");
+        r1.setPopulation(7980230L);
+        List<CityReport> mockList = List.of(r1);
+
+        when(mockCityReportDAO.getCityReport()).thenReturn(Optional.of(mockList));
+        when(mockCityReportDAO.getCityReportByContinent("Asia")).thenReturn(Optional.of(mockList));
+        when(mockCityReportDAO.getCityReportByRegion("Western Europe")).thenReturn(Optional.of(mockList));
+        when(mockCityReportDAO.getCityReportByCountry("Japan")).thenReturn(Optional.of(mockList));
+        when(mockCityReportDAO.getCityReportByDistrict("Shanghai")).thenReturn(Optional.of(mockList));
+        when(mockCityReportDAO.getTopNWorldCities(10)).thenReturn(Optional.of(mockList));
+        when(mockCityReportDAO.getTopNContinentCities("Asia", 5)).thenReturn(Optional.of(mockList));
+        when(mockCityReportDAO.getTopNRegionCities("Western Europe", 5)).thenReturn(Optional.of(mockList));
+        when(mockCityReportDAO.getTopNCountryCities("Japan", 5)).thenReturn(Optional.of(mockList));
+        when(mockCityReportDAO.getTopNDistrictCities("Tokyo-to", 5)).thenReturn(Optional.of(mockList));
+
+        new CityReportService(mockCityReportDAO).displayAll();
+
+        String output = outContent.toString();
+        assertTrue(output.contains("--- All Cities in the World ---"));
+        assertTrue(output.contains("--- Cities in Continent: Asia ---"));
+        assertTrue(output.contains("--- Cities in Region: Western Europe ---"));
+        assertTrue(output.contains("--- Cities in Country: Japan ---"));
+        assertTrue(output.contains("--- Cities in District: Shanghai ---"));
+        assertTrue(output.contains("--- Top 10 Cities in the World ---"));
+        assertTrue(output.contains("--- Top 5 Cities in Continent: Asia ---"));
+        assertTrue(output.contains("--- Top 5 Cities in Region: Western Europe ---"));
+        assertTrue(output.contains("--- Top 5 Cities in Country: Japan ---"));
+        assertTrue(output.contains("--- Top 5 Cities in District: Tokyo-to ---"));
+    }
+
 }

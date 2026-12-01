@@ -100,6 +100,21 @@ class PopulationReportServiceTest {
         assertTrue(output.contains("Japan"));
         verify(mockDao, times(1)).getCountryPopulationReport();
     }
+
+    @Test
+    void testDisplayAll() {
+        List<PopulationReport> sample = sampleReports();
+        when(mockDao.getContinentPopulationReport()).thenReturn(Optional.of(sample));
+        when(mockDao.getRegionPopulationReport()).thenReturn(Optional.of(sample));
+        when(mockDao.getCountryPopulationReport()).thenReturn(Optional.of(sample));
+
+        service.displayAll();
+
+        String output = outContent.toString();
+        assertTrue(output.contains("Display Continent Population report"));
+        assertTrue(output.contains("Display Region Population report"));
+        assertTrue(output.contains("Display Country Population report"));
+    }
     private List<PopulationReport> sampleReports() {
         List<PopulationReport> list = new ArrayList<>();
         PopulationReport r1 = new PopulationReport();

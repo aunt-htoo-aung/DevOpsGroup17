@@ -1,9 +1,10 @@
 package com.devops.group17;
 
+import com.devops.group17.Capital_City_Report.CapitalCityReportService;
 import com.devops.group17.CityReport.CityReportService;
 import com.devops.group17.CountryReport.CountryReportService;
 import com.devops.group17.LanguageReport.LanguageReportService;
-import com.devops.group17.Capital_City_Report.CapitalCityReportService;
+import com.devops.group17.PopulationLookupReport.PopulationLookupReportService;
 import com.devops.group17.Population_Report.PopulationReportService;
 
 public class App {
@@ -21,32 +22,19 @@ public class App {
 
         if (con != null) {
             try {
-                // Create Service
-                LanguageReportService languageReportService = new LanguageReportService(con);
+                CountryReportService countryReportService = new CountryReportService(con);
                 CityReportService cityReportService = new CityReportService(con);
                 CapitalCityReportService capitalCityReportService = new CapitalCityReportService(con);
-                CountryReportService countryReportService = new CountryReportService(con);
+                PopulationReportService populationReportService = new PopulationReportService(con);
+                PopulationLookupReportService populationLookupReportService = new PopulationLookupReportService(con);
+                LanguageReportService languageReportService = new LanguageReportService(con);
 
-//                 Display the language report
-                cityReportService.displayCityReport();
-
-
-            //    languageReportService.displayLanguageReport();
-
-                //Display country reports
                 countryReportService.displayAll();
-
-                // Display the language report
-//                cityReportService.displayCityReport();
-//                languageReportService.displayLanguageReport();
-//
-//                capitalCityReportService.displayWorldCapitalCities();                    // UC-17
-//                capitalCityReportService.displayContinentCapitalCities("Asia");          // UC-18
-//                capitalCityReportService.displayRegionCapitalCities("Western Europe");   // UC-19
-//                capitalCityReportService.displayTopNWorldCapitalCities(10);                    // UC-20
-//                capitalCityReportService.displayTopNContinentCapitalCities("Europe", 5);       // UC-21
-//                capitalCityReportService.displayTopNRegionCapitalCities("Western Europe", 5);  // UC-22
-
+                cityReportService.displayAll();
+                capitalCityReportService.displayAll();
+                populationReportService.displayAll();
+                populationLookupReportService.displayAll();
+                languageReportService.displayAll();
             } finally {
                 try {
                     con.close();

@@ -40,6 +40,15 @@ public class CityReportService {
 
     public void displayAll() {
         displayCityReport();
+        displayCityReportByContinent("Asia");
+        displayCityReportByRegion("Western Europe");
+        displayCityReportByCountry("Japan");
+        displayCityReportByDistrict("Shanghai");
+        displayTopNWorldCities(10);
+        displayTopNContinentCities("Asia", 5);
+        displayTopNRegionCities("Western Europe", 5);
+        displayTopNCountryCities("Japan", 5);
+        displayTopNDistrictCities("Tokyo-to", 5);
     }
 
     // [Req 7] All the cities in the world

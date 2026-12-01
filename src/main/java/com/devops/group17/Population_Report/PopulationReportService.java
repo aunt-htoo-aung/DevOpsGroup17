@@ -12,6 +12,15 @@ public class PopulationReportService {
     }
 
     /**
+     * Displays all Population Distribution Reports (R23 to R25).
+     */
+    public void displayAll() {
+        displayContinentPopulationReport();
+        displayRegionPopulationReport();
+        displayCountryPopulationReport();
+    }
+
+    /**
      * R23: Fetches the continent population report data and prints it as a table.
      */
     public void displayContinentPopulationReport() {

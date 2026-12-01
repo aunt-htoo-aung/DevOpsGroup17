@@ -83,4 +83,15 @@ class LanguageReportServiceTest {
         verify(mockLanguageReportDAO, times(1)).getLanguageReport();
     }
 
+    @Test
+    @DisplayName("displayAll prints title for Language Report (Req 32)")
+    void testDisplayAll() {
+        when(mockLanguageReportDAO.getLanguageReport()).thenReturn(Optional.of(Collections.emptyList()));
+
+        new LanguageReportService(mockLanguageReportDAO).displayAll();
+
+        assertTrue(outContent.toString().contains("Display language report"));
+        verify(mockLanguageReportDAO, times(1)).getLanguageReport();
+    }
+
 }
