@@ -8,7 +8,6 @@ import org.junit.jupiter.api.*;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.sql.Connection;
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -49,33 +48,54 @@ class PopulationLookupReportIntegrationTest {
     }
 
     @Test
-    void testLookupByCityCountryContinentAndUnknown() {
-        Optional<List<PopulationLookupReport>> byCity = dao.lookupPopulationByName("Tokyo");
-        assertTrue(byCity.isPresent());
-        assertFalse(byCity.get().isEmpty());
-        assertEquals("Tokyo", byCity.get().get(0).getCity());
-        assertEquals("Japan", byCity.get().get(0).getCountry());
+    void testReq26To31_SpecificPopulationLookups() {
+        Optional<PopulationLookupReport> world = dao.getWorldPopulation();
+        assertTrue(world.isPresent());
+        assertEquals("World", world.get().getName());
+        assertEquals("World", world.get().getEntityType());
+        assertEquals(6078749450L, world.get().getPopulation());
 
-        Optional<List<PopulationLookupReport>> byCountry = dao.lookupPopulationByName("Japan");
-        assertTrue(byCountry.isPresent());
-        assertFalse(byCountry.get().isEmpty());
-        assertEquals("Tokyo", byCountry.get().get(0).getCity());
+        Optional<PopulationLookupReport> asia = dao.getContinentPopulation("Asia");
+        assertTrue(asia.isPresent());
+        assertEquals("Continent", asia.get().getEntityType());
+        assertTrue(asia.get().getPopulation() > 3_000_000_000L);
 
-        Optional<List<PopulationLookupReport>> byContinent = dao.lookupPopulationByName("Europe");
-        assertTrue(byContinent.isPresent());
-        assertFalse(byContinent.get().isEmpty());
-        assertTrue(byContinent.get().stream().allMatch(r -> "Europe".equals(r.getContinent())));
+        Optional<PopulationLookupReport> easternAsia = dao.getRegionPopulation("Eastern Asia");
+        assertTrue(easternAsia.isPresent());
+        assertEquals("Region", easternAsia.get().getEntityType());
+        assertTrue(easternAsia.get().getPopulation() > 1_000_000_000L);
 
-        Optional<List<PopulationLookupReport>> empty = dao.lookupPopulationByName("NonExistentPlaceXYZ");
-        assertTrue(empty.isPresent());
-        assertTrue(empty.get().isEmpty());
+        Optional<PopulationLookupReport> japan = dao.getCountryPopulation("Japan");
+        assertTrue(japan.isPresent());
+        assertEquals("Country", japan.get().getEntityType());
+        assertEquals(126714000L, japan.get().getPopulation());
+
+        Optional<PopulationLookupReport> shanghai = dao.getDistrictPopulation("Shanghai");
+        assertTrue(shanghai.isPresent());
+        assertEquals("District", shanghai.get().getEntityType());
+        assertEquals(9696300L, shanghai.get().getPopulation());
+
+        Optional<PopulationLookupReport> tokyo = dao.getCityPopulation("Tokyo");
+        assertTrue(tokyo.isPresent());
+        assertEquals("City", tokyo.get().getEntityType());
+        assertEquals(7980230L, tokyo.get().getPopulation());
+
+        assertTrue(dao.getCountryPopulation("NonExistentCountryXYZ").isEmpty());
     }
 
     @Test
-    void testServiceDisplayPopulationLookupReport() {
-        service.displayPopulationLookupReport("Paris");
+    void testServiceDisplayMethods() {
+        service.displayWorldPopulation();
+        service.displayContinentPopulation("Asia");
+        service.displayRegionPopulation("Eastern Asia");
+        service.displayCountryPopulation("Japan");
+        service.displayDistrictPopulation("Shanghai");
+        service.displayCityPopulation("Tokyo");
+
         String output = outContent.toString();
-        assertTrue(output.contains("Paris"));
-        assertTrue(output.contains("France"));
+        assertTrue(output.contains("World"));
+        assertTrue(output.contains("Asia"));
+        assertTrue(output.contains("Japan"));
+        assertTrue(output.contains("Tokyo"));
     }
 }

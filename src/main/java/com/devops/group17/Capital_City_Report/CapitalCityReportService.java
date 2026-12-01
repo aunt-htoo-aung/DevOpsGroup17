@@ -23,6 +23,18 @@ public class CapitalCityReportService {
     }
 
     /**
+     * Displays all Capital City Reports (UC-17 to UC-22).
+     */
+    public void displayAll() {
+        displayWorldCapitalCities();
+        displayContinentCapitalCities("Asia");
+        displayRegionCapitalCities("Western Europe");
+        displayTopNWorldCapitalCities(10);
+        displayTopNContinentCapitalCities("Europe", 5);
+        displayTopNRegionCapitalCities("Western Europe", 5);
+    }
+
+    /**
      * UC-17: Fetches all capital cities in the world and prints them as a table.
      */
     public void displayWorldCapitalCities() {

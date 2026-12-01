@@ -22,6 +22,13 @@ public class LanguageReportService {
     }
 
     /**
+     * Displays all Language Reports (Requirement 32).
+     */
+    public void displayAll() {
+        displayLanguageReport();
+    }
+
+    /**
      * Fetches the language report data and prints it as a table.
      */
     public void displayLanguageReport() {

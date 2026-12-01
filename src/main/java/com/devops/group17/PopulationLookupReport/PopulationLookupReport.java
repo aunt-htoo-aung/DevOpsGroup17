@@ -1,48 +1,35 @@
 package com.devops.group17.PopulationLookupReport;
 
+/**
+ * DTO for Specific Population Lookup Reports (Requirements 26 - 31).
+ */
 public class PopulationLookupReport {
 
-    // For all options
     private String name;
-    private String continent;
-    private String region;
-    private String country;
-    private String district;
-    private String city;
-    private String countryCode;
+    private String entityType;
     private long population;
 
-    // ---------------------
-    public String getName(){return name;}
+    public String getName() {
+        return name;
+    }
 
-    public void setName(String name){this.name = name;}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public String getContinent(){return continent;}
+    public String getEntityType() {
+        return entityType;
+    }
 
-    public void setContinent(String continent){this.continent = continent;}
+    public void setEntityType(String entityType) {
+        this.entityType = entityType;
+    }
 
-    public String getRegion(){return region;}
+    public long getPopulation() {
+        return population;
+    }
 
-    public void setRegion(String region){this.region = region;}
-
-    public String getCountry(){return country;}
-
-    public void setCountry(String country){this.country = country;}
-
-    public String getDistrict(){return district;}
-
-    public void setDistrict(String district){this.district = district;}
-
-    public String getCity(){return city;}
-
-    public void setCity(String city){this.city = city;}
-
-    public String getCountryCode(){return countryCode;}
-
-    public void setCountryCode(String countryCode){this.countryCode = countryCode;}
-
-    public long getPopulation(){return population;}
-
-    public void setPopulation(long population){this.population = population;}
-
+    public void setPopulation(long population) {
+        this.population = population;
+    }
 }
