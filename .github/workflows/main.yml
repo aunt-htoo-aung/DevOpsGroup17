@@ -14,7 +14,8 @@ on:
       - release
 
 jobs:
-  build:
+  unit-test:
+    name: Unit Tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
@@ -26,8 +27,108 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+
+      - name: Run unit tests
+        run: mvn test
+
+      - name: CodeCov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./target/site/jacoco/jacoco.xml
+          flags: unittests
+          fail_ci_if_error: false
+          verbose: true
+
+  integration-test:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Start MySQL database
+        run: docker compose up -d db
+
+      - name: Run integration tests
+        env:
+          DB_LOCATION: localhost:33060
+        run: mvn test-compile jacoco:prepare-agent failsafe:integration-test failsafe:verify jacoco:report
+
+      - name: Stop MySQL database
+        if: always()
+        run: docker compose down
+
+      - name: CodeCov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./target/site/jacoco/jacoco.xml
+          flags: integrationtests
+          fail_ci_if_error: false
+          verbose: true
+
+  build:
+    name: Build, Run Docker Compose and Deploy Release
+    needs: [unit-test, integration-test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
       - name: Build with Maven
-        run: mvn package
+        run: mvn package -DskipTests
+
       - name: Run docker compose
         run: docker compose up --abort-on-container-exit
 
+      - name: Determine release version
+        id: version
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/release')
+        run: |
+          git fetch --tags --force
+          LATEST_TAG=$(git tag --list 'v*.*.*' --sort=-v:refname | head -n 1)
+          if [ -z "$LATEST_TAG" ]; then
+            if [ "${{ github.ref }}" == "refs/heads/master" ]; then
+              NEXT_VERSION="v1.0.0"
+            else
+              NEXT_VERSION="v0.1.0"
+            fi
+          else
+            VERSION=${LATEST_TAG#v}
+            MAJOR=$(echo "$VERSION" | cut -d. -f1)
+            MINOR=$(echo "$VERSION" | cut -d. -f2)
+            PATCH=$(echo "$VERSION" | cut -d. -f3)
+            if [ "${{ github.ref }}" == "refs/heads/master" ]; then
+              NEXT_VERSION="v$((MAJOR + 1)).0.0"
+            else
+              NEXT_VERSION="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+            fi
+          fi
+          echo "tag=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy GitHub Release
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/release')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Release ${{ steps.version.outputs.tag }}
+          files: ./target/app.jar
+          prerelease: ${{ github.ref == 'refs/heads/release' }}
+          generate_release_notes: true

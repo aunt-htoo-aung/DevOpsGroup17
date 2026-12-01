@@ -1,0 +1,71 @@
+name: Bug Report
+description: Report a bug in the Population Reporting System
+title: "[BUG]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report!
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the Bug
+      description: A clear and concise description of what the bug is.
+      placeholder: Tell us what happened...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: report-module
+    attributes:
+      label: Affected Report Module
+      description: Which report area is affected?
+      options:
+        - Country Reports (Req 1-6)
+        - City Reports (Req 7-16)
+        - Capital City Reports (Req 17-22)
+        - Population Distribution Reports (Req 23-25)
+        - Population Lookup Reports (Req 26-31)
+        - Language Report (Req 32)
+        - Database Connection / Docker / CI
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to Reproduce
+      description: Steps to reproduce the behavior.
+      placeholder: |
+        1. Run '...'
+        2. Pass arguments '...'
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Actual Behavior / Logs
+      description: Paste any relevant console output, stack traces, or screenshots.
+      render: shell
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Java version, and branch/commit.
+      placeholder: "e.g. Windows 11 / Ubuntu 24.04, Java 25, branch develop"
+    validations:
+      required: false
