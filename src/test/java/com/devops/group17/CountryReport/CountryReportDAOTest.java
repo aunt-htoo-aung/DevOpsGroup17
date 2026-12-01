@@ -154,4 +154,21 @@ class CountryReportDAOTest {
         verify(mockStatement, times(1)).setObject(2, 5);
         verify(mockStatement, times(1)).executeQuery();
     }
+    @Test
+    @DisplayName("UC-6: Successfully retrieves Top N countries in a region")
+    void testGetTopNRegionCountries_Success() throws SQLException {
+
+        prepareMockResultSet();
+
+        CountryReportDAO dao = new CountryReportDAO(mockConnection);
+
+        Optional<List<CountryReport>> result =
+                dao.getTopNRegionCountries("Eastern Asia", 5);
+
+        assertCountryResult(result);
+
+        verify(mockStatement, times(1)).setObject(1, "Eastern Asia");
+        verify(mockStatement, times(1)).setObject(2, 5);
+        verify(mockStatement, times(1)).executeQuery();
+    }
 }
