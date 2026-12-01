@@ -192,5 +192,29 @@ class CountryReportServiceTest {
         verify(mockCountryReportDAO, times(1))
                 .getTopNContinentCountries("Asia", 5);
     }
+    @Test
+    @DisplayName("UC-6: Displays Top N populated countries in a region")
+    void testDisplayTopNRegionCountries_Success() {
+
+        List<CountryReport> mockList =
+                Collections.singletonList(createMockCountry());
+
+        when(mockCountryReportDAO.getTopNRegionCountries("Eastern Asia", 5))
+                .thenReturn(Optional.of(mockList));
+
+        CountryReportService service =
+                new CountryReportService(mockCountryReportDAO);
+
+        service.displayTopNRegionCountries("Eastern Asia", 5);
+
+        String output = outContent.toString();
+
+        assertTrue(output.contains("Top 5"));
+        assertTrue(output.contains("Eastern Asia"));
+        assertTrue(output.contains("China"));
+
+        verify(mockCountryReportDAO, times(1))
+                .getTopNRegionCountries("Eastern Asia", 5);
+    }
 
 }
