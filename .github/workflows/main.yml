@@ -14,7 +14,8 @@ on:
       - release
 
 jobs:
-  build:
+  unit-test:
+    name: Unit Tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
@@ -26,8 +27,82 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+
+      - name: Run unit tests
+        run: mvn test
+
+      - name: CodeCov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./target/site/jacoco/jacoco.xml
+          flags: unittests
+          fail_ci_if_error: false
+          verbose: true
+
+  integration-test:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Start MySQL database
+        run: docker compose up -d db
+
+      - name: Run integration tests
+        env:
+          DB_LOCATION: localhost:33060
+        run: mvn test-compile jacoco:prepare-agent failsafe:integration-test failsafe:verify jacoco:report
+
+      - name: Stop MySQL database
+        if: always()
+        run: docker compose down
+
+      - name: CodeCov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./target/site/jacoco/jacoco.xml
+          flags: integrationtests
+          fail_ci_if_error: false
+          verbose: true
+
+  build:
+    name: Build, Run Docker Compose and Deploy Release
+    needs: [unit-test, integration-test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
       - name: Build with Maven
-        run: mvn package
+        run: mvn package -DskipTests
+
       - name: Run docker compose
         run: docker compose up --abort-on-container-exit
 
+      - name: Deploy GitHub Release
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/release')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Release v1.0.${{ github.run_number }}
+          files: ./target/app.jar
+          generate_release_notes: true
