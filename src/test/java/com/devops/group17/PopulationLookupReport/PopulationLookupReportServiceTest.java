@@ -39,30 +39,32 @@ class PopulationLookupReportServiceTest {
         System.setOut(originalOut);
     }
 
+    private PopulationLookupReport report(String name, String type, long pop) {
+        PopulationLookupReport r = new PopulationLookupReport();
+        r.setName(name);
+        r.setEntityType(type);
+        r.setPopulation(pop);
+        return r;
+    }
+
     @Test
     void testDisplayAllSpecificLookups() {
-        PopulationLookupReport world = new PopulationLookupReport();
-        world.setName("World");
-        world.setEntityType("World");
-        world.setPopulation(6078749450L);
+        when(mockDao.getWorldPopulation()).thenReturn(Optional.of(report("World", "World", 6078749450L)));
+        when(mockDao.getContinentPopulation("Asia")).thenReturn(Optional.of(report("Asia", "Continent", 3705025700L)));
+        when(mockDao.getRegionPopulation("Eastern Asia")).thenReturn(Optional.of(report("Eastern Asia", "Region", 1507328000L)));
+        when(mockDao.getCountryPopulation("Japan")).thenReturn(Optional.of(report("Japan", "Country", 126714000L)));
+        when(mockDao.getDistrictPopulation("Shanghai")).thenReturn(Optional.of(report("Shanghai", "District", 9696300L)));
+        when(mockDao.getCityPopulation("Tokyo")).thenReturn(Optional.of(report("Tokyo", "City", 7980230L)));
 
-        when(mockDao.getWorldPopulation()).thenReturn(Optional.of(world));
-        when(mockDao.getContinentPopulation("Asia")).thenReturn(Optional.empty());
-        when(mockDao.getRegionPopulation("Eastern Asia")).thenReturn(Optional.empty());
-        when(mockDao.getCountryPopulation("Japan")).thenReturn(Optional.empty());
-        when(mockDao.getDistrictPopulation("Shanghai")).thenReturn(Optional.empty());
-        when(mockDao.getCityPopulation("Tokyo")).thenReturn(Optional.empty());
-
-        service.displayWorldPopulation();
-        service.displayContinentPopulation("Asia");
-        service.displayRegionPopulation("Eastern Asia");
-        service.displayCountryPopulation("Japan");
-        service.displayDistrictPopulation("Shanghai");
-        service.displayCityPopulation("Tokyo");
+        service.displayAll();
 
         String output = outContent.toString();
         assertTrue(output.contains("World"));
-        assertTrue(output.contains("6078749450"));
+        assertTrue(output.contains("Asia"));
+        assertTrue(output.contains("Eastern Asia"));
+        assertTrue(output.contains("Japan"));
+        assertTrue(output.contains("Shanghai"));
+        assertTrue(output.contains("Tokyo"));
 
         verify(mockDao).getWorldPopulation();
         verify(mockDao).getContinentPopulation("Asia");
@@ -70,5 +72,15 @@ class PopulationLookupReportServiceTest {
         verify(mockDao).getCountryPopulation("Japan");
         verify(mockDao).getDistrictPopulation("Shanghai");
         verify(mockDao).getCityPopulation("Tokyo");
+    }
+
+    @Test
+    void testDisplayHandlesEmptyOptional() {
+        when(mockDao.getCityPopulation("Unknown")).thenReturn(Optional.empty());
+        service.displayCityPopulation("Unknown");
+
+        String output = outContent.toString();
+        assertTrue(output.contains("Total Population of City: Unknown"));
+        verify(mockDao).getCityPopulation("Unknown");
     }
 }
