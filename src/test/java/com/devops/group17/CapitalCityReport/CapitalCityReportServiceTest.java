@@ -369,4 +369,25 @@ class CapitalCityReportServiceTest {
 
         assertTrue(outContent.toString().contains("Database connection lost. Please check configuration."));
     }
+
+    @Test
+    @DisplayName("displayAll prints titles for all Capital City Reports (UC-17 to UC-22)")
+    void testDisplayAll() {
+        when(mockCapitalCityReportDAO.getWorldCapitalCities()).thenReturn(Optional.of(sampleReports()));
+        when(mockCapitalCityReportDAO.getContinentCapitalCities("Asia")).thenReturn(Optional.of(sampleReports()));
+        when(mockCapitalCityReportDAO.getRegionCapitalCities("Western Europe")).thenReturn(Optional.of(sampleReports()));
+        when(mockCapitalCityReportDAO.getTopNWorldCapitalCities(10)).thenReturn(Optional.of(sampleReports()));
+        when(mockCapitalCityReportDAO.getTopNContinentCapitalCities("Europe", 5)).thenReturn(Optional.of(sampleReports()));
+        when(mockCapitalCityReportDAO.getTopNRegionCapitalCities("Western Europe", 5)).thenReturn(Optional.of(sampleReports()));
+
+        new CapitalCityReportService(mockCapitalCityReportDAO).displayAll();
+
+        String output = outContent.toString();
+        assertTrue(output.contains("Display capital cities in the world"));
+        assertTrue(output.contains("Display capital cities in continent: Asia"));
+        assertTrue(output.contains("Display capital cities in region: Western Europe"));
+        assertTrue(output.contains("Display top 10 capital cities in the world"));
+        assertTrue(output.contains("Display top 5 capital cities in continent: Europe"));
+        assertTrue(output.contains("Display top 5 capital cities in region: Western Europe"));
+    }
 }

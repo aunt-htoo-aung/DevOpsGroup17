@@ -59,6 +59,12 @@ class PopulationLookupReportServiceTest {
         service.displayAll();
 
         String output = outContent.toString();
+        assertTrue(output.contains("Total Population of the World"));
+        assertTrue(output.contains("Total Population of Continent: Asia"));
+        assertTrue(output.contains("Total Population of Region: Eastern Asia"));
+        assertTrue(output.contains("Total Population of Country: Japan"));
+        assertTrue(output.contains("Total Population of District: Shanghai"));
+        assertTrue(output.contains("Total Population of City: Tokyo"));
         assertTrue(output.contains("World"));
         assertTrue(output.contains("Asia"));
         assertTrue(output.contains("Eastern Asia"));

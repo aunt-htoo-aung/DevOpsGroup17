@@ -217,4 +217,26 @@ class CountryReportServiceTest {
                 .getTopNRegionCountries("Eastern Asia", 5);
     }
 
+    @Test
+    @DisplayName("displayAll prints titles for all Country Reports (UC-1 to UC-6)")
+    void testDisplayAll() {
+        List<CountryReport> mockList = Collections.singletonList(createMockCountry());
+        when(mockCountryReportDAO.getCountryReport()).thenReturn(Optional.of(mockList));
+        when(mockCountryReportDAO.getCountriesByContinent("Asia")).thenReturn(Optional.of(mockList));
+        when(mockCountryReportDAO.getCountriesByRegion("Western Europe")).thenReturn(Optional.of(mockList));
+        when(mockCountryReportDAO.getTopNWorldCountries(10)).thenReturn(Optional.of(mockList));
+        when(mockCountryReportDAO.getTopNContinentCountries("Europe", 5)).thenReturn(Optional.of(mockList));
+        when(mockCountryReportDAO.getTopNRegionCountries("Western Europe", 5)).thenReturn(Optional.of(mockList));
+
+        new CountryReportService(mockCountryReportDAO).displayAll();
+
+        String output = outContent.toString();
+        assertTrue(output.contains("All Countries Worldwide"));
+        assertTrue(output.contains("Countries in Asia"));
+        assertTrue(output.contains("Countries in Western Europe"));
+        assertTrue(output.contains("Top 10 Populated Countries Worldwide"));
+        assertTrue(output.contains("Top 5 Countries in Europe"));
+        assertTrue(output.contains("Top 5 Countries in Western Europe"));
+    }
+
 }
